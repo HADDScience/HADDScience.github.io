@@ -2,7 +2,7 @@
 kind: canonical
 status: active
 canonical: mydocs/tech/content-storage.md
-last_verified: 2026-09-22
+last_verified: 2026-12-14
 ---
 
 # 기사·사진 저장소와 사이트의 읽기 경로
@@ -24,9 +24,17 @@ last_verified: 2026-09-22
 
 ## 목록 순서와 고정 (2026-09-22)
 
-순서는 `position` 이고, 그 위에 `pinned` 가 **덧씌워진다**. Omnis 가
-`[pinned desc, position asc, id desc]` 로 내려보내고 사이트는 받은 순서를 그대로 그린다 —
-정렬 코드가 사이트에 없다.
+Omnis 는 `[pinned desc, position asc, id desc]` 로 내려보낸다. `position` 은 저장한 순서다
+(새로 저장한 글이 0).
+
+**뉴스는 사이트가 날짜로 다시 세운다 (2026-12-14).** `content/server.ts` 의 `orderPosts` —
+고정 글 먼저, 그다음 게시 날짜(`date`) 최신순, 같은 날짜면 `updatedAt` 최신순. 옛 날짜 기사
+(2026.11.21)를 나중에 올렸더니 `position` 0 이 돼 12.11 기사 위에 앉은 일이 계기다.
+그래서 뉴스에서는 `position`(옴니스 `arrange_website_posts` order)이 화면에 영향을 주지 않는다.
+
+**하드:라이브러리는 그대로 `position` 순서다.** 날짜와 다른 자리에 사람이 올려 둔 글이 있다.
+`position` 을 바꾸는 길은 옴니스 `arrange_website_posts`(MCP·앱 AI)뿐이다 — 이 사이트의
+관리 화면에는 순서 바꾸기가 없다(「많이 본 순」은 화면 안에서만 다시 세운다).
 
 고정을 순서 이동으로 흉내 내지 않는 이유: `position` 을 옮기면 **고정을 풀었을 때 원래 자리를
 알 수 없다.** 실제로 2026-09-22 오전에 기사 하나를 손으로 `position 0` 으로 옮겼다가, 같은 날

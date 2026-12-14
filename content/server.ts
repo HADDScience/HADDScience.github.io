@@ -65,8 +65,40 @@ function fromDto(dto: PostDto): Post {
   }
 }
 
+/** `2026.11.21` → `20261121`. 형식이 다르면 빈 문자열 — 날짜를 모르는 글은 맨 뒤로 간다. */
+function dateKey(date: string): string {
+  const m = /^(\d{4})\D(\d{1,2})\D(\d{1,2})/.exec(date.trim())
+  return m ? `${m[1]}${m[2].padStart(2, "0")}${m[3].padStart(2, "0")}` : ""
+}
+
 /**
- * 목록 순서(최신순)대로 기사 전체.
+ * 뉴스는 **게시 날짜 최신순**으로 세운다(2026-12-14).
+ *
+ * 그전에는 Omnis 가 내려 준 순서(`[pinned desc, position asc, id desc]`)를 그대로 그렸다.
+ * `position` 은 「저장한 순서」라, 옛 글(2026.11.21)을 나중에 올리면 그보다 새 글(12.11)
+ * 위에 앉았다. 사람이 날짜를 보고 읽는 목록이라 날짜를 기준으로 삼는다.
+ *
+ * - 고정 글은 지금처럼 맨 위. 고정 글이 여럿이면 그 안에서도 날짜순.
+ * - 같은 날짜면 최근에 저장한 글(`updatedAt`)이 위.
+ * - 하드:라이브러리는 바꾸지 않는다 — Omnis 순서(`position`) 그대로다.
+ *   사람이 일부러 위로 올린 글이 있어서다(`mydocs/tech/content-storage.md`).
+ *
+ * 뉴스와 라이브러리를 섞은 배열의 앞뒤는 의미가 없다. 쓰는 곳마다 목록별로 거른다.
+ */
+function orderPosts(dtos: PostDto[]): PostDto[] {
+  const news = dtos.filter((d) => d.category !== "library")
+  const library = dtos.filter((d) => d.category === "library")
+  news.sort(
+    (a, b) =>
+      Number(b.pinned === true) - Number(a.pinned === true) ||
+      dateKey(b.date).localeCompare(dateKey(a.date)) ||
+      (b.updatedAt ?? "").localeCompare(a.updatedAt ?? "")
+  )
+  return [...news, ...library]
+}
+
+/**
+ * 목록 순서대로 기사 전체. 뉴스는 날짜 최신순(고정 글 먼저), 라이브러리는 Omnis 순서.
  *
  * Omnis 가 응답하지 않으면 빈 목록을 돌려준다. 뉴스 한 섹션 때문에 회사 홈페이지 전체가
  * 500 으로 죽는 것보다 뉴스가 잠시 비는 편이 낫다. 실패 응답은 캐시되지 않으므로
@@ -83,7 +115,7 @@ export async function listPosts(): Promise<Post[]> {
     })
     if (!res.ok) throw new Error(`HTTP ${res.status}`)
     const dtos = (await res.json()) as PostDto[]
-    return dtos.map(fromDto)
+    return orderPosts(dtos).map(fromDto)
   } catch (err) {
     console.error(`[content] 기사 목록을 받지 못했다 (${API}):`, err instanceof Error ? err.message : err)
     return []
