@@ -552,6 +552,12 @@ export const en: SiteContent = {
         photo: "/team/neuro-h.webp",
       },
       {
+        role: "CSO",
+        name: "Jinhwan Oh",
+        specialty: "Ph.D. · Bio Business Strategy Specialist",
+        photo: "/team/jinhwan-oh.webp",
+      },
+      {
         role: "CMO",
         name: "KH",
         specialty:
@@ -582,26 +588,12 @@ export const en: SiteContent = {
         photo: "/team/noh.webp",
       },
       {
-        role: "Manufacturing & Certification Researcher",
-        name: "Sojeong Park",
-        specialty: "M.Eng. · Certification & Productization Researcher",
-        bio: "Holding a master’s degree in engineering from Kyung Hee University, she conducts synthetic biology and nanomaterial process research, and owns product certification and productization processes.",
-        photo: "/team/sojeong-park.webp",
-      },
-      {
         role: "AI Solutions Developer",
         name: "Woochang Jung",
         // 라이브 사이트는 두 사람의 설명이 서로 바뀌어 있다(2026-08-12 확인). 여기서 바로잡았다.
         specialty: "AI Talent Program · Agentic AI · Software Engineering",
         bio: "He specializes in Agentic AI and software development, building AI-powered solutions on top of biomedical data.",
         photo: "/team/woochang-jung.webp",
-      },
-      {
-        role: "AI Development Intern",
-        name: "Yongseok Ju",
-        specialty: "AI Talent Program · ML/DL · Multi-modal",
-        bio: "As an undergraduate research intern, he specializes in ML/DL and multimodal AI modeling, supporting biomedical data analysis and scientific research through AI-driven approaches.",
-        photo: "/team/yongseok-ju.webp",
       },
     ],
   },

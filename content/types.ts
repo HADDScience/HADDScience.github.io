@@ -336,7 +336,8 @@ export interface TeamMember {
   role: string
   name: string
   specialty: string
-  bio: string
+  /** 소개 문단. 없으면 카드에 전문 분야까지만 보인다. */
+  bio?: string
   /** haddscience.com/Team 의 인물 사진. scripts/fetch-team-photos.mjs 가 가져온다. */
   photo: string
 }

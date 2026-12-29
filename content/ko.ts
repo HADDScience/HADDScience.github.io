@@ -542,6 +542,12 @@ export const ko: SiteContent = {
         photo: "/team/neuro-h.webp",
       },
       {
+        role: "CSO",
+        name: "오진환",
+        specialty: "이학박사 · 바이오 사업 전략 전문가",
+        photo: "/team/jinhwan-oh.webp",
+      },
+      {
         role: "CMO",
         name: "KH",
         specialty: "바이오 업계 16년 경력 · 연구소 · 제약 · 병원 영업 전문가",
@@ -570,13 +576,6 @@ export const ko: SiteContent = {
         photo: "/team/noh.webp",
       },
       {
-        role: "Manufacturing & Certification Researcher",
-        name: "박소정",
-        specialty: "공학 석사 · 인증 · 제품화 연구원",
-        bio: "경희대학교 공학석사 출신으로, 합성생물학 및 나노재료공정 연구를 수행하며 제품 인증과 제품화 프로세스를 전담합니다.",
-        photo: "/team/sojeong-park.webp",
-      },
-      {
         role: "AI Solutions Developer",
         name: "정우창",
         // 라이브 사이트는 정우창·주용석의 설명이 서로 바뀌어 있다(2026-08-12 확인). 여기서 바로잡았다.
@@ -584,13 +583,6 @@ export const ko: SiteContent = {
         specialty: "AI 전문인력양성 · Agent AI · SW 개발",
         bio: "Agent AI 및 SW 개발을 중심으로 활동하며 바이오 데이터 기반 AI 솔루션 구현을 담당합니다.",
         photo: "/team/woochang-jung.webp",
-      },
-      {
-        role: "AI Development Intern",
-        name: "주용석",
-        specialty: "AI 전문인력양성 · ML/DL · Multi-modal",
-        bio: "학부 인턴으로, ML/DL 모델링과 Multi-modal Modeling을 중점적으로 연구하며 바이오 데이터 분석 및 정보 조사를 지원합니다.",
-        photo: "/team/yongseok-ju.webp",
       },
     ],
   },

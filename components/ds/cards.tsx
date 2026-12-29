@@ -240,7 +240,7 @@ export function TeamCard({ member }: { member: TeamMember }) {
           className="object-cover"
         />
       </div>
-      <div className="grid flex-1 gap-3 p-6">
+      <div className="grid flex-1 content-start gap-3 p-6">
         <div>
           <p className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">
             {member.role}
@@ -250,7 +250,9 @@ export function TeamCard({ member }: { member: TeamMember }) {
         <p className="text-sm font-semibold text-brand-blue-700">
           {member.specialty}
         </p>
-        <p className="text-sm text-muted-foreground">{member.bio}</p>
+        {member.bio && (
+          <p className="text-sm text-muted-foreground">{member.bio}</p>
+        )}
       </div>
     </SurfaceCard>
   )
