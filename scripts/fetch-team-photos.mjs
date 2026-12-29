@@ -21,9 +21,7 @@ const PHOTOS = [
   ["yh", "20240718/5cdbe4b5bf009.png"],
   ["ari", "20250318/32375bd9f87cc.jpg"],
   ["noh", "20250318/9710de4a33635.jpg"],
-  ["sojeong-park", "20260313/b54ce323287c4.jpg"],
   ["woochang-jung", "20260221/919996d3fa1a3.png"],
-  ["yongseok-ju", "20260221/a896c20c9ea50.jpg"],
 ]
 
 /**
