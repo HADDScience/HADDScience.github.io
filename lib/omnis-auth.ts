@@ -63,9 +63,12 @@ export interface OmnisUser {
   id: string
   name: string
   email: string | null
-  /** Omnis 의 역할 — "ADMIN" | "MEMBER" */
+  /** Omnis 의 역할 — "ADMIN" | "MEMBER" | "INTERN" */
   role: string
 }
+
+/** 인턴은 칼럼만 쓴다. 여기서는 화면만 가르고, 막는 것은 Omnis 의 `requireWebsiteUser` 다. */
+export const isIntern = (user: OmnisUser) => user.role === "INTERN"
 
 export interface OmnisSession {
   token: string

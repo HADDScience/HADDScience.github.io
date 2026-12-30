@@ -2,13 +2,14 @@
 
 import { ExternalLink, Loader2, LogOut } from "lucide-react"
 import Link from "next/link"
+import { useRouter } from "next/navigation"
 import * as React from "react"
 
 import { SignIn } from "@/components/admin/sign-in"
 import { Button } from "@/components/ui/button"
 import { useAdminSession } from "@/hooks/use-admin-session"
 import type { ApiConfig } from "@/lib/admin-config"
-import { OMNIS_ORIGIN } from "@/lib/omnis-auth"
+import { isIntern, OMNIS_ORIGIN, type OmnisUser } from "@/lib/omnis-auth"
 import { cn } from "@/lib/utils"
 
 /**
@@ -18,6 +19,8 @@ import { cn } from "@/lib/utils"
  * **콘텐츠**(`/admin/content`)는 글을 쓰고 고치는 곳. **칼럼**(`/admin/column`)은 키워드를 골라
  * AI 초안을 받고 대표님 검토를 거쳐 하드:라이브러리에 올리는 곳. 한 화면에 다 있으면 글 하나
  * 고치러 들어와도 통계부터 읽고 내려와야 했다.
+ *
+ * 인턴에게는 칼럼만 보인다. 다른 화면을 열면 칼럼으로 보낸다.
  *
  * 로그인 상태 셋(`loading` · `anonymous` · `ready`)을 여기서 한 번만 다룬다. 페이지마다
  * 되풀이하면 한쪽만 고치는 일이 생긴다.
@@ -30,6 +33,8 @@ const TABS = [
   { href: "/admin/column", label: "칼럼" },
 ] as const
 
+const INTERN_TAB = "/admin/column"
+
 export function AdminShell({
   current,
   title,
@@ -38,11 +43,19 @@ export function AdminShell({
   current: (typeof TABS)[number]["href"]
   title: string
   /** 로그인이 끝난 뒤에만 부른다 — 세션 토큰이 있어야 그릴 수 있는 화면이다. */
-  children: (cfg: ApiConfig) => React.ReactNode
+  children: (cfg: ApiConfig, user: OmnisUser) => React.ReactNode
 }) {
   const { state, signIn, signOut } = useAdminSession()
+  const router = useRouter()
+  const intern = state.status === "ready" && isIntern(state.user)
+  const away = intern && current !== INTERN_TAB
 
-  if (state.status === "loading") {
+  React.useEffect(() => {
+    if (away) router.replace(INTERN_TAB)
+  }, [away, router])
+
+  // 옮겨 가는 동안에도 자식을 그리지 않는다 — 그리면 인턴에게 닫힌 통계 · 글 API 를 부른다.
+  if (state.status === "loading" || away) {
     return (
       <div className="grid min-h-svh place-items-center">
         <Loader2 className="size-6 animate-spin text-muted-foreground" />
@@ -79,7 +92,7 @@ export function AdminShell({
       </header>
 
       <nav className="mb-6 flex w-fit items-center gap-1 rounded-full border border-border p-1">
-        {TABS.map((t) => (
+        {TABS.filter((t) => !intern || t.href === INTERN_TAB).map((t) => (
           <Link
             key={t.href}
             href={t.href}
@@ -96,7 +109,7 @@ export function AdminShell({
         ))}
       </nav>
 
-      {children(state.cfg)}
+      {children(state.cfg, state.user)}
     </main>
   )
 }

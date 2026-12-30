@@ -64,6 +64,7 @@ export interface DraftSummary {
   title: string
   summary: string
   postId: string | null
+  createdById: string
   createdBy: string | null
   reviewer: string | null
   reviewNote: string | null
