@@ -36,7 +36,6 @@ import {
   type KeywordAction,
   type Me,
 } from "@/lib/admin-column"
-import { isIntern } from "@/lib/omnis-auth"
 import { cn } from "@/lib/utils"
 
 /**
@@ -51,7 +50,7 @@ import { cn } from "@/lib/utils"
 export function ColumnScreen() {
   return (
     <AdminShell current="/admin/column" title="칼럼">
-      {(cfg, user) => (
+      {(cfg) => (
         <React.Suspense
           fallback={
             <div className="grid place-items-center py-24">
@@ -59,7 +58,7 @@ export function ColumnScreen() {
             </div>
           }
         >
-          <Workspace cfg={cfg} intern={isIntern(user)} />
+          <Workspace cfg={cfg} />
         </React.Suspense>
       )}
     </AdminShell>
@@ -69,7 +68,7 @@ export function ColumnScreen() {
 type Pane = "keywords" | "drafts"
 type Filter = "open" | "mine" | "used" | "discarded"
 
-function Workspace({ cfg, intern }: { cfg: ApiConfig; intern: boolean }) {
+function Workspace({ cfg }: { cfg: ApiConfig }) {
   const params = useSearchParams()
   const router = useRouter()
   const openDraft = params.get("draft")
@@ -152,7 +151,6 @@ function Workspace({ cfg, intern }: { cfg: ApiConfig; intern: boolean }) {
       <ColumnDraftEditor
         cfg={cfg}
         id={openDraft}
-        intern={intern}
         onClose={() => {
           go({ draft: null, pane: "drafts" })
           setPane("drafts")
@@ -220,7 +218,7 @@ function Workspace({ cfg, intern }: { cfg: ApiConfig; intern: boolean }) {
           <Loader2 className="size-6 animate-spin text-muted-foreground" />
         </div>
       ) : pane === "keywords" ? (
-        <KeywordBoard board={board} me={me} intern={intern} busy={busy} onAct={act} onDraft={startDraft} onOpen={(id) => go({ draft: id })} />
+        <KeywordBoard board={board} me={me} busy={busy} onAct={act} onDraft={startDraft} onOpen={(id) => go({ draft: id })} />
       ) : (
         <DraftList drafts={drafts} me={me} onOpen={(id) => go({ draft: id })} />
       )}
@@ -240,7 +238,6 @@ const FILTERS: { id: Filter; label: string }[] = [
 function KeywordBoard({
   board,
   me,
-  intern,
   busy,
   onAct,
   onDraft,
@@ -248,7 +245,6 @@ function KeywordBoard({
 }: {
   board: Board
   me: Me | null
-  intern: boolean
   busy: string | null
   onAct: (k: Keyword, body: KeywordAction, done: string) => Promise<void>
   onDraft: (k: Keyword) => Promise<void>
@@ -316,7 +312,7 @@ function KeywordBoard({
       ) : (
         <ul className="grid gap-3 md:grid-cols-2">
           {rows.map((k) => (
-            <KeywordCard key={k.id} k={k} me={me} intern={intern} busy={busy === k.id} onAct={onAct} onDraft={onDraft} onOpen={onOpen} />
+            <KeywordCard key={k.id} k={k} me={me} busy={busy === k.id} onAct={onAct} onDraft={onDraft} onOpen={onOpen} />
           ))}
         </ul>
       )}
@@ -327,7 +323,6 @@ function KeywordBoard({
 function KeywordCard({
   k,
   me,
-  intern,
   busy,
   onAct,
   onDraft,
@@ -335,8 +330,6 @@ function KeywordCard({
 }: {
   k: Keyword
   me: Me | null
-  /** 인턴은 예약과 초안 만들기만 — 버리기 · 되돌리기 · 근거 빼기는 서버가 막는다 */
-  intern: boolean
   busy: boolean
   onAct: (k: Keyword, body: KeywordAction, done: string) => Promise<void>
   onDraft: (k: Keyword) => Promise<void>
@@ -391,7 +384,7 @@ function KeywordCard({
                   {s.title} <ExternalLink className="inline size-3" />
                 </span>
               </a>
-              {!intern && (k.status === "candidate" || mine) ? (
+              {k.status === "candidate" || mine ? (
                 <button
                   type="button"
                   disabled={busy || k.sources.length < 2}
@@ -410,7 +403,7 @@ function KeywordCard({
 
       <div className="mt-auto flex flex-wrap gap-2">
         {k.status === "discarded" ? (
-          intern ? null : <Button size="sm" variant="outline" disabled={busy} onClick={() => void onAct(k, { action: "restore" }, "되돌렸습니다")}>
+          <Button size="sm" variant="outline" disabled={busy} onClick={() => void onAct(k, { action: "restore" }, "되돌렸습니다")}>
             <Undo2 className="size-4" />
             되돌리기
           </Button>
@@ -438,7 +431,7 @@ function KeywordCard({
                 예약 풀기
               </Button>
             ) : null}
-            {!intern && !takenByOther && !k.drafts.length ? (
+            {!takenByOther && !k.drafts.length ? (
               <Button size="sm" variant="ghost" disabled={busy} onClick={() => void onAct(k, { action: "discard" }, "버렸습니다")}>
                 <Trash2 className="size-4" />
                 버리기

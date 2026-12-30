@@ -42,18 +42,7 @@ import { cn } from "@/lib/utils"
  * 이미지 제안(AI 가 초안과 함께 낸 「어떤 사진을 어디서」)은 소제목 아래 상자로 보인다. 검토용이라
  * 미리보기(공개 화면 모양)에는 없고, 게시할 때도 서버가 블록만 보내므로 빠진다.
  */
-export function ColumnDraftEditor({
-  cfg,
-  id,
-  intern,
-  onClose,
-}: {
-  cfg: ApiConfig
-  id: string
-  /** 인턴은 본인 초안만 고치고, 검토 요청 · 게시는 하지 않는다. 서버도 같은 규칙으로 막는다 */
-  intern: boolean
-  onClose: () => void
-}) {
+export function ColumnDraftEditor({ cfg, id, onClose }: { cfg: ApiConfig; id: string; onClose: () => void }) {
   const [draft, setDraft] = React.useState<Draft | null>(null)
   const [me, setMe] = React.useState<Me | null>(null)
   const [problems, setProblems] = React.useState<string[]>([])
@@ -98,12 +87,7 @@ export function ColumnDraftEditor({
     )
   }
 
-  const open = draft.status === "draft" || draft.status === "changes_requested"
-  const mayEdit = !intern || draft.createdById === me?.id
-  const editable = open && mayEdit
-  // 인턴의 「다음 단계」 — 손볼 것이 있을 때와 검토 중 · 게시됨만. 검토 요청 · 게시 자리는 비운다
-  const showNext =
-    !intern || draft.status === "in_review" || draft.status === "published" || (editable && (problems.length > 0 || dirty))
+  const editable = draft.status === "draft" || draft.status === "changes_requested"
   const set = (patch: Partial<Draft>) => {
     setDraft({ ...draft, ...patch })
     setDirty(true)
@@ -214,12 +198,10 @@ export function ColumnDraftEditor({
                 {working === "저장" ? <Loader2 className="size-4 animate-spin" /> : <Save className="size-4" />}
                 저장
               </Button>
-              {intern ? null : (
-                <Button disabled={!!working} onClick={() => void submit()}>
-                  <Send className="size-4" />
-                  검토 요청
-                </Button>
-              )}
+              <Button disabled={!!working} onClick={() => void submit()}>
+                <Send className="size-4" />
+                검토 요청
+              </Button>
             </>
           ) : null}
         </div>
@@ -291,7 +273,7 @@ export function ColumnDraftEditor({
         </div>
 
         <aside className="grid content-start gap-4">
-          {showNext ? <Panel title="다음 단계">
+          <Panel title="다음 단계">
             {editable ? (
               problems.length || dirty ? (
                 <ul className="grid gap-1 text-sm">
@@ -358,7 +340,7 @@ export function ColumnDraftEditor({
                 게시된 글 보기 <ExternalLink className="size-3.5" />
               </a>
             )}
-          </Panel> : null}
+          </Panel>
 
           <Panel title={`근거 기사 ${draft.keyword.sources.length}건`}>
             <ol className="grid gap-2">
@@ -374,7 +356,7 @@ export function ColumnDraftEditor({
             <p className="mt-3 text-xs text-muted-foreground">본문의 [번호]가 이 목록을 가리킵니다. 숫자와 인용은 원문과 대조해 주세요.</p>
           </Panel>
 
-          {mayEdit && draft.status !== "published" && draft.status !== "in_review" ? (
+          {draft.status !== "published" && draft.status !== "in_review" ? (
             <Button
               variant="ghost"
               className="justify-start text-destructive"
